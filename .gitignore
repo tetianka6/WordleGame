@@ -1,0 +1,6 @@
+.venv/
+.cursor/
+__pycache__/
+*.pyc
+db.sqlite3
+Screenshot*.png

@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Wordle</title>
+    <link rel="stylesheet" href="{% static 'game/styles.css' %}">
+</head>
+<body data-game-over="{% if game_over %}true{% else %}false{% endif %}" data-word-length="{{ word_length }}">
+    <main class="container">
+        <header class="header">
+            <h1>Wordle</h1>
+            <form action="{% url 'new_game' %}" method="post">
+                {% csrf_token %}
+                <button type="submit">New Game</button>
+            </form>
+        </header>
+
+        {% if messages %}
+            <section class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="board" aria-label="Word board">
+            {% for row in rows %}
+                <div class="row">
+                    {% for tile in row %}
+                        <div class="tile {{ tile.status }}">{{ tile.letter }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <form action="{% url 'submit_guess' %}" method="post" class="guess-form" id="guess-form">
+            {% csrf_token %}
+            <label for="guess-input">Type your guess</label>
+            <input
+                id="guess-input"
+                name="guess"
+                type="text"
+                maxlength="{{ word_length }}"
+                minlength="{{ word_length }}"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                {% if game_over %}disabled{% endif %}
+                required
+            >
+            <button type="submit" {% if game_over %}disabled{% endif %}>Submit</button>
+        </form>
+
+        <p class="meta">Guesses: {{ guess_count }}/{{ max_guesses }}</p>
+    </main>
+    <script src="{% static 'game/game.js' %}"></script>
+</body>
+</html>
